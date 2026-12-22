@@ -2,6 +2,10 @@
 
 A computational framework for representing images as mathematical models, analysing those models, and reconstructing images **from the stored model alone**.
 
+**Live site:** [matryx-seven.vercel.app](https://matryx-seven.vercel.app)
+
+> The live site hosts the frontend only. All computation runs in the Python backend, which is not deployed yet, so the site shows "backend down" until a backend is connected. To use the app, run it locally (see [Run](#run)), or deploy `backend/` to a server and set `E2I_API_URL` on the Vercel project to its address.
+
 - **Image → Equation**: upload a picture and get its equation: the closed form in LaTeX, every coefficient, and, for Fourier, Legendre-polynomial and Gaussian-RBF models, a plain-text formula f(x, y).
 - **Equation → Image**: type or upload a formula, or upload an equation file (`.json` / `.npz`) of any method, and get the image back.
 - **Laboratory**: 15 representation methods with numerical extraction, an equation explorer, independent reconstruction, equal-budget comparison, rate–distortion optimisation and controlled experiments.
