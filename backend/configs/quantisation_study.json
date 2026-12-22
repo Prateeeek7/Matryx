@@ -1,0 +1,14 @@
+{
+  "description": "Effect of coefficient precision at a fixed 5% wavelet budget.",
+  "endpoint": "/api/experiments/compare",
+  "colour_space": "ycbcr",
+  "seed": 0,
+  "configs": [
+    {"method": "wavelet", "params": {"keep": 0.05, "precision": "float64"}, "label": "float64"},
+    {"method": "wavelet", "params": {"keep": 0.05, "precision": "float32"}, "label": "float32"},
+    {"method": "wavelet", "params": {"keep": 0.05, "precision": "float16"}, "label": "float16"},
+    {"method": "wavelet", "params": {"keep": 0.05, "precision": "q12"}, "label": "12-bit"},
+    {"method": "wavelet", "params": {"keep": 0.05, "precision": "q8"}, "label": "8-bit"},
+    {"method": "wavelet", "params": {"keep": 0.05, "precision": "q6"}, "label": "6-bit"}
+  ]
+}

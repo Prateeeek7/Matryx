@@ -1,0 +1,13 @@
+{
+  "description": "Rate-distortion sweep of the four linear transforms on the same image (YCbCr).",
+  "endpoint": "/api/experiments/rate-distortion",
+  "colour_space": "ycbcr",
+  "seed": 0,
+  "points": 8,
+  "configs": [
+    {"method": "fourier", "params": {"precision": "float32"}},
+    {"method": "wavelet", "params": {"wavelet": "db4", "level": 5}},
+    {"method": "dct", "params": {"block": 8}},
+    {"method": "svd", "params": {}}
+  ]
+}

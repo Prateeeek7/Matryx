@@ -1,0 +1,107 @@
+[
+  {
+    "name": "astronaut",
+    "category": "portrait",
+    "description": "Portrait photograph (NASA, public domain; skimage.data.astronaut)",
+    "file": "images/astronaut.png",
+    "shape": [
+      512,
+      512,
+      3
+    ]
+  },
+  {
+    "name": "coffee",
+    "category": "natural_photograph",
+    "description": "Natural photograph (skimage.data.coffee)",
+    "file": "images/coffee.png",
+    "shape": [
+      400,
+      600,
+      3
+    ]
+  },
+  {
+    "name": "chelsea",
+    "category": "natural_photograph",
+    "description": "Natural photograph of a cat (skimage.data.chelsea)",
+    "file": "images/chelsea.png",
+    "shape": [
+      300,
+      451,
+      3
+    ]
+  },
+  {
+    "name": "camera",
+    "category": "grayscale",
+    "description": "Grayscale photograph (skimage.data.camera)",
+    "file": "images/camera.png",
+    "shape": [
+      512,
+      512
+    ]
+  },
+  {
+    "name": "brick",
+    "category": "texture",
+    "description": "High-frequency texture, grayscale (skimage.data.brick)",
+    "file": "images/brick.png",
+    "shape": [
+      512,
+      512
+    ]
+  },
+  {
+    "name": "grass",
+    "category": "texture",
+    "description": "Stochastic texture, grayscale (skimage.data.grass)",
+    "file": "images/grass.png",
+    "shape": [
+      512,
+      512
+    ]
+  },
+  {
+    "name": "zone_plate",
+    "category": "high_frequency",
+    "description": "Synthetic zone plate cos(pi n/4 r^2): chirped frequencies up to Nyquist",
+    "file": "images/zone_plate.png",
+    "shape": [
+      512,
+      512
+    ]
+  },
+  {
+    "name": "geometric",
+    "category": "geometric",
+    "description": "Synthetic flat-colour shapes and lines (piecewise constant)",
+    "file": "images/geometric.png",
+    "shape": [
+      512,
+      512,
+      3
+    ]
+  },
+  {
+    "name": "gradient",
+    "category": "smooth_gradient",
+    "description": "Synthetic smooth colour field (sinusoid, Gaussian, power ramp)",
+    "file": "images/gradient.png",
+    "shape": [
+      512,
+      512,
+      3
+    ]
+  },
+  {
+    "name": "checkerboard",
+    "category": "geometric",
+    "description": "Checkerboard (skimage.data.checkerboard): axis-aligned edges",
+    "file": "images/checkerboard.png",
+    "shape": [
+      200,
+      200
+    ]
+  }
+]

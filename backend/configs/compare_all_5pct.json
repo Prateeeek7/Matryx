@@ -1,0 +1,18 @@
+{
+  "description": "Equal-budget comparison: every transform method keeps ~5% of coefficients (or the nearest equivalent budget). Run on a 256px image in RGB.",
+  "endpoint": "/api/experiments/compare",
+  "colour_space": "rgb",
+  "seed": 0,
+  "configs": [
+    {"method": "fourier", "params": {"keep": 0.05}, "label": "Fourier 5%"},
+    {"method": "wavelet", "params": {"wavelet": "haar", "keep": 0.05}, "label": "Haar 5%"},
+    {"method": "wavelet", "params": {"wavelet": "db4", "keep": 0.05}, "label": "db4 5%"},
+    {"method": "dct", "params": {"block": 8, "keep": 0.05}, "label": "DCT 8x8 5%"},
+    {"method": "dct", "params": {"block": 0, "keep": 0.05}, "label": "DCT global 5%"},
+    {"method": "svd", "params": {"rank": 6}, "label": "SVD rank 6 (4.7% at 256 px)"},
+    {"method": "pca", "params": {"patch": 8, "components": 3}, "label": "Patch PCA n=3"},
+    {"method": "sparse_dictionary", "params": {"sparsity": 2}, "label": "Sparse coding s=2"},
+    {"method": "curves", "params": {"curve_model": "bezier", "tolerance": 1.0}, "label": "Bezier regions"},
+    {"method": "raw", "params": {"storage": "uint8"}, "label": "Pixel baseline"}
+  ]
+}

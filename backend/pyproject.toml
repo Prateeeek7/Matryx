@@ -1,0 +1,37 @@
+[project]
+name = "equation2image"
+version = "0.1.0"
+description = "Computational framework for mathematical image representation, analysis and independent reconstruction"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "opencv-python-headless>=4.9",
+  "PyWavelets>=1.6",
+  "scikit-image>=0.24",
+  "scikit-learn>=1.5",
+  "pillow>=10.3",
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+e2i-reconstruct = "e2i.reconstruct.engine:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["e2i*", "api*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["slow: longer-running tests (API jobs, subprocess decode)"]
+filterwarnings = ["ignore::DeprecationWarning"]

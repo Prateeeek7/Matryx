@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# runtime data: uploaded images, models, caches (created at startup)
+backend/data/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# deployment / local tooling
+.vercel/
+.claude/
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

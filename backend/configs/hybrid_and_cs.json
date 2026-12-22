@@ -1,0 +1,13 @@
+{
+  "description": "Hybrid representations and the compressive-sensing research preview.",
+  "endpoint": "/api/experiments/compare",
+  "colour_space": "rgb",
+  "seed": 0,
+  "configs": [
+    {"method": "hybrid", "params": {"base": {"method": "svd", "params": {"rank": 8}}, "residual": {"method": "wavelet", "params": {"keep": 0.03}}}, "label": "SVD-8 + wavelet residual"},
+    {"method": "hybrid", "params": {"base": {"method": "curves", "params": {"tolerance": 1.5}}, "residual": {"method": "dct", "params": {"keep": 0.03}}}, "label": "Curves + DCT residual"},
+    {"method": "hybrid", "params": {"base": {"method": "piecewise", "params": {"tolerance": 0.06}}, "residual": {"method": "wavelet", "params": {"keep": 0.02}}}, "label": "Quadtree + wavelet residual"},
+    {"method": "compressive_sensing", "params": {"block": 16, "ratio": 0.3, "solver": "fista"}, "label": "CS 30% FISTA"},
+    {"method": "compressive_sensing", "params": {"block": 16, "ratio": 0.3, "solver": "omp", "sparsity": 24}, "label": "CS 30% OMP"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Continuous functional models of the colour field: GMM regression, Gaussian RBFs, Legendre polynomials, quadtree polynomials, scattered interpolation. Fixed seed for the stochastic ones.",
+  "endpoint": "/api/experiments/compare",
+  "colour_space": "rgb",
+  "seed": 7,
+  "configs": [
+    {"method": "gmm", "params": {"components": 48}},
+    {"method": "rbf", "params": {"centres_x": 32, "width": 1.0}},
+    {"method": "polynomial", "params": {"degree_x": 32, "degree_y": 32}},
+    {"method": "piecewise", "params": {"degree": 1, "tolerance": 0.03}},
+    {"method": "interpolation", "params": {"sampling": "adaptive", "samples": 3000, "method": "linear"}}
+  ]
+}
