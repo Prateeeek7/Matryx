@@ -7,15 +7,18 @@ Docs: http://localhost:8765/docs (OpenAPI), docs/API.md
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
+import os
+import re
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
@@ -118,6 +121,40 @@ async def _run(fn, *args, timeout=None):
         raise HTTPException(404, f"not found: {e}")
 
 
+# ====================================================================== client scoping
+# On a public deployment (E2I_SCOPE_BY_CLIENT=1) each browser sends a random id in the
+# e2i_client cookie. Listings and deletions are limited to what that browser created:
+# images and imported models it uploaded, and models, experiments and jobs of its images.
+# Fetching an item by its (random, unlisted) id still works, so shared links keep working.
+SCOPED = os.environ.get("E2I_SCOPE_BY_CLIENT") == "1"
+CLIENT_COOKIE = "e2i_client"
+
+
+def _client(request: Request) -> str:
+    c = request.cookies.get(CLIENT_COOKIE, "")
+    if not re.fullmatch(r"[0-9a-f]{32}", c):
+        return ""  # no valid id: owns nothing
+    return hashlib.sha256(c.encode()).hexdigest()[:32]
+
+
+def _claim(request: Request, id_: str):
+    if SCOPED and (owner := _client(request)):
+        store.claim(id_, owner)
+
+
+def _owns(request: Request, *ids: str | None) -> bool:
+    """True when scoping is off, or the client created any of the given items."""
+    if not SCOPED:
+        return True
+    owner = _client(request)
+    return bool(owner) and any(i and store.owner(i) == owner for i in ids)
+
+
+def _require_owner(request: Request, kind: str, *ids: str | None):
+    if not _owns(request, *ids):
+        not_found(kind, ids[0] or "")
+
+
 # ====================================================================== meta
 @app.get("/api/health")
 def health():
@@ -171,7 +208,7 @@ def samples():
 
 
 @app.post("/api/samples/{name}/load")
-async def load_sample(name: str, opts: NormaliseOptions = NormaliseOptions()):
+async def load_sample(name: str, request: Request, opts: NormaliseOptions = NormaliseOptions()):
     entries = {s["name"]: s for s in samples()["samples"]}
     if name not in entries:
         not_found("sample", name)
@@ -179,11 +216,13 @@ async def load_sample(name: str, opts: NormaliseOptions = NormaliseOptions()):
 
     img = Image.open(SAMPLES_DIR / entries[name]["file"])
     img.load()
-    return await run_in_threadpool(_ingest, img, name, opts, "PNG", entries[name]["category"])
+    meta = await run_in_threadpool(_ingest, img, name, opts, "PNG", entries[name]["category"])
+    _claim(request, meta["id"])
+    return meta
 
 
 @app.post("/api/images")
-async def upload_image(file: UploadFile = File(...), max_dim: int = Form(256), align: int = Form(8), force_gray: bool = Form(False)):
+async def upload_image(request: Request, file: UploadFile = File(...), max_dim: int = Form(256), align: int = Form(8), force_gray: bool = Form(False)):
     data = await file.read()
     try:
         opts = NormaliseOptions(max_dim=max_dim, align=align, force_gray=force_gray)
@@ -192,12 +231,14 @@ async def upload_image(file: UploadFile = File(...), max_dim: int = Form(256), a
         raise HTTPException(422, str(e))
     except ValueError as e:
         raise HTTPException(422, str(e))
-    return await run_in_threadpool(_ingest, img, file.filename or "upload", opts)
+    meta = await run_in_threadpool(_ingest, img, file.filename or "upload", opts)
+    _claim(request, meta["id"])
+    return meta
 
 
 @app.get("/api/images")
-def list_images():
-    return {"images": store.list_images()}
+def list_images(request: Request):
+    return {"images": [m for m in store.list_images() if _owns(request, m["id"])]}
 
 
 @app.get("/api/images/{iid}")
@@ -206,8 +247,9 @@ def get_image(iid: str):
 
 
 @app.delete("/api/images/{iid}")
-def delete_image(iid: str):
+def delete_image(iid: str, request: Request):
     _image_meta(iid)
+    _require_owner(request, "image", iid)
     store.delete_image(iid)
     return {"deleted": iid}
 
@@ -301,15 +343,17 @@ async def create_model(req: EncodeRequest):
 
 
 @app.post("/api/models/import")
-async def import_model(file: UploadFile = File(...)):
+async def import_model(request: Request, file: UploadFile = File(...)):
     data = await file.read()
     kind = "json" if (file.filename or "").endswith(".json") or data[:1] == b"{" else "npz"
-    return await _run(W.import_task, str(DATA_DIR), data, kind)
+    s = await _run(W.import_task, str(DATA_DIR), data, kind)
+    _claim(request, s["id"])
+    return s
 
 
 @app.get("/api/models")
-def list_models(image_id: str | None = None):
-    return {"models": store.list_models(image_id)}
+def list_models(request: Request, image_id: str | None = None):
+    return {"models": [m for m in store.list_models(image_id) if _owns(request, m["id"], m.get("image_id"))]}
 
 
 @app.get("/api/models/{mid}")
@@ -318,8 +362,9 @@ def get_model(mid: str):
 
 
 @app.delete("/api/models/{mid}")
-def delete_model(mid: str):
-    _model_summary(mid)
+def delete_model(mid: str, request: Request):
+    m = _model_summary(mid)
+    _require_owner(request, "model", mid, m.get("image_id"))
     store.delete_model(mid)
     return {"deleted": mid}
 
@@ -425,7 +470,7 @@ def formula_language():
 
 
 @app.post("/api/formula/render")
-async def formula_render(req: FormulaRequest):
+async def formula_render(req: FormulaRequest, request: Request):
     r = await _run(W.formula_task, req.formula, req.width, req.height, req.range)
     disp = r["display"]
     out = {k: r[k] for k in ("channels", "colour_space", "size", "stats")}
@@ -445,6 +490,7 @@ async def formula_render(req: FormulaRequest):
         u8 = np.rint(np.clip(disp, 0, 1) * 255).astype(np.uint8)
         opts = NormaliseOptions(max_dim=min(max(16, h, w), 1024), align=1)
         out["image"] = await run_in_threadpool(_ingest, u8, req.name or "formula", opts, "formula", "formula")
+        _claim(request, out["image"]["id"])
     return out
 
 
@@ -626,8 +672,8 @@ async def allocation(req: AllocationRequest):
 
 
 @app.get("/api/jobs")
-def list_jobs():
-    return {"jobs": [j.view(include_result=False) for j in sorted(jobs.jobs.values(), key=lambda j: -j.created)]}
+def list_jobs(request: Request):
+    return {"jobs": [j.view(include_result=False) for j in sorted(jobs.jobs.values(), key=lambda j: -j.created) if _owns(request, j.request.get("image_id"))]}
 
 
 @app.get("/api/jobs/{jid}")
@@ -643,13 +689,16 @@ def get_job(jid: str):
 
 
 @app.delete("/api/jobs/{jid}")
-def cancel_job(jid: str):
+def cancel_job(jid: str, request: Request):
+    j = jobs.jobs.get(jid)
+    if j is not None:
+        _require_owner(request, "job", j.request.get("image_id"))
     return {"cancelled": jobs.cancel(jid)}
 
 
 @app.get("/api/experiments")
-def list_experiments():
-    return {"experiments": store.list_experiments()}
+def list_experiments(request: Request):
+    return {"experiments": [e for e in store.list_experiments() if _owns(request, e.get("image_id"))]}
 
 
 @app.get("/api/experiments/{eid}/export")

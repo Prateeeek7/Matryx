@@ -1,0 +1,22 @@
+# Render blueprint for the Equation2Image backend (free web service, Docker).
+# Create it from https://render.com/deploy?repo=https://github.com/Prateeeek7/Matryx
+services:
+  - type: web
+    name: matryx-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      # free instances have 512 MB and 0.1 CPU: one worker process (peak ~340 MB measured),
+      # and a longer per-task limit because everything runs about 10x slower than on a laptop
+      - key: E2I_WORKERS
+        value: "1"
+      - key: E2I_TASK_TIMEOUT
+        value: "600"

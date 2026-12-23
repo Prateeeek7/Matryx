@@ -1,0 +1,12 @@
+# runtime dependencies, pinned to the versions the test suite passes with (Python 3.13)
+numpy==2.5.5
+scipy==1.18.1
+opencv-python-headless==5.1.0.95
+PyWavelets==1.10.0
+scikit-image==0.26.0
+scikit-learn==1.10.0
+pillow==13.0.0
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+pydantic==2.14.4

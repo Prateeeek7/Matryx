@@ -37,12 +37,23 @@ def _safe(id_: str) -> str:
 class Store:
     def __init__(self, root: Path = DATA_DIR):
         self.root = Path(root)
-        for d in ("images", "models", "recons", "experiments", "cache"):
+        for d in ("images", "models", "recons", "experiments", "cache", "owners"):
             (self.root / d).mkdir(parents=True, exist_ok=True)
 
     @property
     def cache_dir(self) -> Path:
         return self.root / "cache"
+
+    # ---------------- ownership ledger (used only when the API scopes data by client)
+    # owners/<id> holds a hash of the creating client's cookie; it is never returned by the API
+    def claim(self, id_: str, owner: str):
+        (self.root / "owners" / _safe(id_)).write_text(owner)
+
+    def owner(self, id_: str) -> str | None:
+        try:
+            return (self.root / "owners" / _safe(id_)).read_text()
+        except (KeyError, FileNotFoundError):
+            return None
 
     # ---------------- images
     def image_dir(self, iid: str) -> Path:

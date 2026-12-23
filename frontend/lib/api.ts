@@ -1,5 +1,14 @@
 // Typed client for the Equation2Image FastAPI backend (proxied at /api).
 
+// Anonymous per-browser id. A public backend (E2I_SCOPE_BY_CLIENT=1) uses it to list and
+// delete only what this browser created. It is random, carries no personal data, and is
+// sent automatically with every same-origin request, including <img> and download links.
+if (typeof document !== "undefined" && !/(?:^|;\s*)e2i_client=[0-9a-f]{32}(?:;|$)/.test(document.cookie)) {
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `e2i_client=${id}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
 export type ParamSpec = {
   name: string;
   type: "int" | "float" | "choice" | "bool" | "object";

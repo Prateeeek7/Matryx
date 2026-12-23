@@ -2,7 +2,7 @@
 
 All of these figures are measured; none is estimated or illustrative. To reproduce them:
 
-- **Tests:** `cd backend && .venv/bin/python -m pytest -q` (250 tests; about 30 s on an Apple-silicon laptop).
+- **Tests:** `cd backend && .venv/bin/python -m pytest -q` (253 tests; about 30 s on an Apple-silicon laptop).
 - **Benchmark:** `scripts/benchmark.py` (see the [README](../README.md)).
 - **Research-preview comparison:** `scripts/preview_rd.py`.
 
@@ -21,6 +21,7 @@ All of these figures are measured; none is estimated or illustrative. To reprodu
 | `test_optimise_latex_export.py` | 24 | Pareto marking. The Lagrangian choice. Rate–distortion sweep and knee. Budget search meets reachable targets and reports unreachable ones. LaTeX, tables and JSON export for every method. CSV records. |
 | `test_formula.py` | 23 | Exported formulas render to the model's own reconstruction (< 10⁻⁶ for float32, < 10⁻¹² for float64) for Fourier (RGB, YCbCr, gray), polynomial and RBF. Long sums are chunked. Unsupported exports are refused. Channel and colour-space rules hold. 12 kinds of unsafe or invalid input are rejected. Overflow is reported, not hidden. The examples render. The full HTTP loop (upload → model → formula → render) reproduces the archive's PSNR to 0.05 dB. |
 | `test_api.py` | 3 | Health and catalogue. Upload validation. The full HTTP workflow: upload, analyses, encode, reconstruct, export in every format, JSON import reproducing the same image, and the compare, rate–distortion and search jobs. |
+| `test_scoping.py` | 3 | Public-deployment scoping (`E2I_SCOPE_BY_CLIENT=1`): lists and deletes cover only what the requesting browser created (uploads, samples, saved formulas, imported models, and models of its images). Other browsers and requests without a valid id see nothing and get 404 on delete, while fetching by id still works. The ownership ledger stores a hash, never the cookie. |
 
 The frontend type-checks with `npx tsc --noEmit`. Every page was also checked in a browser against the running backend.
 

@@ -16,7 +16,7 @@ Every number shown in the interface comes from a real encode → serialise → d
 backend/    FastAPI + NumPy/SciPy/OpenCV/PyWavelets/scikit-image/scikit-learn
   e2i/        the library: transforms, model format, reconstruction, metrics, optimisation, formula language
   api/        HTTP layer, worker pool, storage
-  tests/      250 tests
+  tests/      253 tests
   configs/    saved experiment configurations
   samples/    deterministic sample dataset (10 images, 6 categories)
   scripts/    benchmark.py: regenerates docs/results; preview_rd.py: research-preview vs DCT at equal size
