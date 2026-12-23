@@ -4,7 +4,7 @@ A computational framework for representing images as mathematical models, analys
 
 **Live site:** [matryx-seven.vercel.app](https://matryx-seven.vercel.app)
 
-> The live site hosts the frontend only. All computation runs in the Python backend, which is not deployed yet, so the site shows "backend down" until a backend is connected. To use the app, run it locally (see [Run](#run)), or deploy `backend/` to a server and set `E2I_API_URL` on the Vercel project to its address.
+> The frontend runs on Vercel and the Python backend on Render's free tier ([matryx-api.onrender.com](https://matryx-api.onrender.com/docs), built from `backend/Dockerfile` by [`render.yaml`](render.yaml)). The free backend sleeps after 15 minutes without visitors, so the first request afterwards takes about a minute. It has 0.1 CPU, so an equation takes tens of seconds and a full method comparison a few minutes; run it locally for full speed (see [Run](#run)). Uploaded data is kept only until the backend restarts, and each browser sees only the images and models it created.
 
 - **Image → Equation**: upload a picture and get its equation: the closed form in LaTeX, every coefficient, and, for Fourier, Legendre-polynomial and Gaussian-RBF models, a plain-text formula f(x, y).
 - **Equation → Image**: type or upload a formula, or upload an equation file (`.json` / `.npz`) of any method, and get the image back.
@@ -62,6 +62,7 @@ The interactive OpenAPI schema is at http://localhost:8765/docs.
 | `E2I_WORKERS` | `min(4, cores − 1)` | worker processes for encoding, decoding and experiments |
 | `E2I_TASK_TIMEOUT` | `180` | seconds before a task is cancelled (HTTP 504) |
 | `E2I_WORKER_MEMORY_MB` | unset | address-space limit per worker (`RLIMIT_AS`) where the OS supports it |
+| `E2I_SCOPE_BY_CLIENT` | unset | `1` on public deployments: lists and deletes cover only what the requesting browser created (anonymous `e2i_client` cookie) |
 | `E2I_API_URL` | `http://127.0.0.1:8765` | backend URL that the frontend proxies to |
 
 ## Using it
